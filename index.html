@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Password Unlock & Bot Redirect</title>
+
+  <!--
+    AdMob Details (Screenshot theke newa):
+    App ID: ca-app-pub-6738467381947258~3482725914
+    Rewarded Ad Unit ID: ca-app-pub-6738467381947258/5486015873
+    (Note: AdMob Rewarded Ad native Android/iOS SDK ba WebView JS Bridge er maddhome trigger hoy)
+  -->
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1e293b, #090d16);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .desc {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .ad-box {
+      background: #0f172a;
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .ad-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .ad-unit-text {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      word-break: break-all;
+      background: #1e293b;
+      padding: 8px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .watch-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .watch-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .watch-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-box {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fbbf24;
+    }
+
+    .status-box.done {
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.35);
+    }
+
+    .generate-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .generate-btn:disabled {
+      background: #334155;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .generate-btn.ready {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(34, 197, 94, 0.35);
+    }
+
+    .generate-btn.ready:hover {
+      transform: translateY(-2px);
+    }
+
+    .info-foot {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: #64748b;
+      line-height: 1.45;
+    }
+
+    .alert-err {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      margin-top: 12px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">REWARDED VERIFICATION</div>
+    <h1>Password Unlock</h1>
+    <p class="desc">
+      Ad dekhar por timer shesh hole <b>Generate Password</b> button e click korun — apni automatically Telegram Bot e redirect hoye jaben ar bot password diye debe.
+    </p>
+
+    <div class="ad-box">
+      <div class="ad-label">AdMob Rewarded Ad Unit</div>
+      <div class="ad-unit-text" id="ad-unit-display">
+        ca-app-pub-6738467381947258/5486015873
+      </div>
+      <button type="button" class="watch-btn" id="watch-ad-btn">
+        🎬 Watch Rewarded Ad
+      </button>
+    </div>
+
+    <div class="status-box" id="status-box">
+      ⏳ Wait: <span id="timer-sec">15</span> seconds...
+    </div>
+
+    <button type="button" class="generate-btn" id="generate-btn" disabled>
+      Generate Password
+    </button>
+
+    <div class="alert-err" id="alert-err"></div>
+
+    <p class="info-foot">
+      App ID: ca-app-pub-6738467381947258~3482725914<br />
+      Bot e firar por automatically password message chole asbe.
+    </p>
+  </div>
+
+  <script>
+    // ========= CONFIG (Apnar moto kore set korun) =========
+    const BOT_USERNAME = "YourBotUsername"; // @ chara bot username likhun
+    const SECRET_KEY = "MY_SUPER_SECRET_KEY_2026"; // bot.py er SECRET_KEY er sathe same rakhte hobe
+    const ADMOB_APP_ID = "ca-app-pub-6738467381947258~3482725914";
+    const ADMOB_REWARDED_UNIT_ID = "ca-app-pub-6738467381947258/5486015873";
+    const WAIT_SECONDS = 15;
+    // =====================================================
+
+    const params = new URLSearchParams(window.location.search);
+    const uid = params.get("uid");
+    const token = params.get("token");
+
+    const timerSecEl = document.getElementById("timer-sec");
+    const statusBoxEl = document.getElementById("status-box");
+    const generateBtnEl = document.getElementById("generate-btn");
+    const watchAdBtnEl = document.getElementById("watch-ad-btn");
+    const alertErrEl = document.getElementById("alert-err");
+
+    let remaining = WAIT_SECONDS;
+    let timerDone = false;
+    let adWatched = false;
+
+    function showError(msg) {
+      alertErrEl.textContent = msg;
+      alertErrEl.style.display = "block";
+    }
+
+    function checkUnlockCondition() {
+      // Browser/WebView te timer shesh holei unlock hobe;
+      // Android WebView bridge thakle adWatched o check korte paren
+      if (timerDone) {
+        statusBoxEl.classList.add("done");
+        statusBoxEl.innerHTML = "✅ Ready! Ekhon Generate Password e click korun.";
+        generateBtnEl.disabled = false;
+        generateBtnEl.classList.add("ready");
+      }
+    }
+
+    // Countdown timer
+    const intervalId = setInterval(() => {
+      remaining--;
+      if (timerSecEl) {
+        timerSecEl.textContent = Math.max(0, remaining);
+      }
+
+      if (remaining <= 0) {
+        clearInterval(intervalId);
+        timerDone = true;
+        checkUnlockCondition();
+      }
+    }, 1000);
+
+    // Android WebView / wrapper thakle Rewarded Ad call korar hook
+    window.onRewardedAdEarned = function () {
+      adWatched = true;
+      watchAdBtnEl.disabled = true;
+      watchAdBtnEl.textContent = "✅ Reward Earned";
+      checkUnlockCondition();
+    };
+
+    watchAdBtnEl.addEventListener("click", () => {
+      // Jodi apni Android wrapper e JavaScriptInterface expose koren, tahole ekhan theke call korte parben:
+      // e.g. AndroidInterface.showRewardedAd(ADMOB_REWARDED_UNIT_ID);
+      if (window.AndroidInterface && typeof window.AndroidInterface.showRewardedAd === "function") {
+        window.AndroidInterface.showRewardedAd(ADMOB_REWARDED_UNIT_ID);
+      } else {
+        adWatched = true;
+        watchAdBtnEl.textContent = "📺 Ad Session Started (Timer Running)";
+        watchAdBtnEl.disabled = true;
+      }
+    });
+
+    async function makeSignature(text) {
+      const data = new TextEncoder().encode(text);
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("")
+        .slice(0, 16);
+    }
+
+    generateBtnEl.addEventListener("click", async () => {
+      if (!timerDone) return;
+
+      if (!uid || !token) {
+        showError("uid ba token pawa jayni! Bot er 'Get Password' button theke link open korun.");
+        return;
+      }
+
+      generateBtnEl.disabled = true;
+      generateBtnEl.textContent = "Redirecting to Bot...";
+
+      const ts = Math.floor(Date.now() / 1000);
+      const sig = await makeSignature(`${uid}:${token}:${ts}:${SECRET_KEY}`);
+      const payload = `v_${uid}_${token}_${ts}_${sig}`;
+      const botUrl = `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(payload)}`;
+
+      window.location.href = botUrl;
+    });
+  </script>
+</body>
+</html>
